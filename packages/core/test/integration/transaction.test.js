@@ -176,7 +176,7 @@ describe(Support.getTestDialectTeaser('Transaction'), () => {
       expect(hook).to.not.have.been.called;
     });
 
-    if (dialect === 'postgres') {
+    if (dialect === 'postgres' || dialect === 'gaussdb') {
       // See #3689, #3726 and #6972 (https://github.com/sequelize/sequelize/pull/6972/files#diff-533eac602d424db379c3d72af5089e9345fd9d3bbe0a26344503c22a0a5764f7L75)
       it('does not try to rollback a transaction that failed upon committing with SERIALIZABLE isolation level (#3689)', async function () {
         // See https://wiki.postgresql.org/wiki/SSI

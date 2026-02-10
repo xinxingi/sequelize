@@ -237,7 +237,11 @@ export function expectPerDialect<Out>(method: () => Out, assertions: Expectation
     result = error;
   }
 
-  const expectation = expectations[sequelize.dialect.name] ?? expectations.default;
+  // gaussdb falls back to postgres expectations since GaussDB is wire-compatible with PostgreSQL
+  const expectation =
+    expectations[sequelize.dialect.name] ??
+    (sequelize.dialect.name === 'gaussdb' ? expectations['postgres'] : undefined) ??
+    expectations.default;
   if (expectation === undefined) {
     throw new Error(
       `No expectation was defined for ${sequelize.dialect.name} and the 'default' expectation has not been defined.`,
@@ -257,7 +261,9 @@ export function expectPerDialect<Out>(method: () => Out, assertions: Expectation
       `Did not expect query to error, but it errored with ${inlineErrorCause(result)}`,
     );
 
-    const isDefault = expectations[sequelize.dialect.name] === undefined;
+    const isDefault =
+      expectations[sequelize.dialect.name] === undefined &&
+      !(sequelize.dialect.name === 'gaussdb' && expectations['postgres'] !== undefined);
     assertMatchesExpectation(result, expectation, isDefault);
   }
 }
@@ -408,7 +414,13 @@ export function expectsql(
   }
 
   const dialect = sequelize.dialect;
-  const usedExpectationName = dialect.name in expectations ? dialect.name : 'default';
+  // gaussdb falls back to postgres expectations since GaussDB is wire-compatible with PostgreSQL
+  const usedExpectationName =
+    dialect.name in expectations
+      ? dialect.name
+      : dialect.name === 'gaussdb' && 'postgres' in expectations
+        ? 'postgres'
+        : 'default';
 
   let expectation = expectations[usedExpectationName];
   if (expectation == null) {
@@ -457,8 +469,14 @@ export function expectsql(
   }
 
   if ('bind' in assertions) {
-    const bind =
-      assertions.bind[sequelize.dialect.name] || assertions.bind.default || assertions.bind;
+    const dialectName = sequelize.dialect.name;
+    const bindKey =
+      dialectName in assertions.bind
+        ? dialectName
+        : dialectName === 'gaussdb' && 'postgres' in assertions.bind
+          ? 'postgres'
+          : 'default';
+    const bind = assertions.bind[bindKey] || assertions.bind.default || assertions.bind;
     // @ts-expect-error -- too difficult to type, but this is safe
     expect(query.bind).to.deep.equal(bind);
   }

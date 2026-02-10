@@ -282,6 +282,7 @@ describe(getTestDialectTeaser('Sequelize'), () => {
           if (
             dialectName === 'db2' ||
             dialectName === 'postgres' ||
+            dialectName === 'gaussdb' ||
             dialectName === 'mariadb' ||
             dialectName === 'mysql' ||
             dialectName === 'oracle'
@@ -310,7 +311,7 @@ describe(getTestDialectTeaser('Sequelize'), () => {
 
         it('add parameters in log sql when use bind value', async () => {
           let logSql;
-          let typeCast = dialectName === 'postgres' ? '::text' : '';
+          let typeCast = (dialectName === 'postgres' || dialectName === 'gaussdb') ? '::text' : '';
           if (['db2'].includes(dialectName)) {
             typeCast = '::VARCHAR';
           }
@@ -877,7 +878,7 @@ describe(getTestDialectTeaser('Sequelize'), () => {
           },
         );
         expect(result[0]).to.deep.equal(expected);
-        if (dialectName === 'postgres') {
+        if (dialectName === 'postgres' || dialectName === 'gaussdb') {
           expect(logSql).to.include('$1');
         }
 
@@ -888,7 +889,7 @@ describe(getTestDialectTeaser('Sequelize'), () => {
 
       if (!['db2', 'oracle'].includes(dialectName)) {
         it('binds named parameters with the passed object using the same key twice', async function () {
-          const typeCast = dialectName === 'postgres' ? '::int' : '';
+          const typeCast = (dialectName === 'postgres' || dialectName === 'gaussdb') ? '::int' : '';
           let logSql;
           const result = await this.sequelize.query(
             `select $one${typeCast} as foo, $two${typeCast} as bar, $one${typeCast} as baz${fromQuery()}`,
@@ -906,7 +907,7 @@ describe(getTestDialectTeaser('Sequelize'), () => {
             expect(result[0]).to.deep.equal([{ foo: 1, bar: 2, baz: 1 }]);
           }
 
-          if (dialectName === 'postgres') {
+          if (dialectName === 'postgres' || dialectName === 'gaussdb') {
             expect(logSql).to.include('$1');
             expect(logSql).to.include('$2');
             expect(logSql).to.not.include('$3');
@@ -998,7 +999,7 @@ describe(getTestDialectTeaser('Sequelize'), () => {
       expect(dayjs(result[0].t).isValid()).to.be.true;
     });
 
-    if (getTestDialect() === 'postgres') {
+    if (getTestDialect() === 'postgres' || getTestDialect() === 'gaussdb') {
       it('replaces named parameters with the passed object and ignores casts', async function () {
         await expect(
           this.sequelize

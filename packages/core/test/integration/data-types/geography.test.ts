@@ -295,7 +295,7 @@ describe(getTestDialectTeaser('DataTypes'), () => {
     });
   });
 
-  if (sequelize.dialect.name === 'postgres') {
+  if (sequelize.dialect.name === 'postgres' || sequelize.dialect.name === 'gaussdb') {
     describe('GEOGRAPHY(POLYGON, SRID)', () => {
       const vars = beforeEach2(async () => {
         return { User: await createUserModelWithGeography(GeoJsonType.Polygon, 4326) };

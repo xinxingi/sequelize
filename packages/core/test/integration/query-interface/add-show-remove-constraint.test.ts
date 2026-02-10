@@ -345,7 +345,7 @@ describe('QueryInterface#{add,show,removeConstraint}', () => {
         const constraintType = await queryInterface.showConstraints('actors', {
           constraintType: 'CHECK',
         });
-        if (dialect === 'postgres' || dialect === 'oracle') {
+        if (dialect === 'postgres' || dialect === 'gaussdb' || dialect === 'oracle') {
           // These dialects add a CHECK constraint for each column with not null
           expect(constraintType).to.have.length(6);
           expect(constraintType[5].constraintType).to.equal('CHECK');
@@ -372,7 +372,7 @@ describe('QueryInterface#{add,show,removeConstraint}', () => {
               ? '([age]>(10))'
               : dialect === 'db2' || dialect === 'oracle'
                 ? '"age" > 10'
-                : dialect === 'postgres'
+                : dialect === 'postgres' || dialect === 'gaussdb'
                   ? '(age > 10)'
                   : ['mysql', 'sqlite3'].includes(dialect)
                     ? '(`age` > 10)'

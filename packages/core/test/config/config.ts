@@ -1,6 +1,7 @@
 import type { ConnectionOptions, Options } from '@sequelize/core';
 import { Db2Dialect } from '@sequelize/db2';
 import { IBMiDialect } from '@sequelize/db2-ibmi';
+import { GaussDbDialect } from '@sequelize/gaussdb';
 import { MariaDbDialect } from '@sequelize/mariadb';
 import { MsSqlDialect } from '@sequelize/mssql';
 import { MySqlDialect } from '@sequelize/mysql';
@@ -29,6 +30,7 @@ export interface DialectConfigs {
   db2: Options<Db2Dialect>;
   ibmi: Options<IBMiDialect>;
   oracle: Options<OracleDialect>;
+  gaussdb: Options<GaussDbDialect>;
 }
 
 export interface DialectConnectionConfigs {
@@ -41,6 +43,7 @@ export interface DialectConnectionConfigs {
   db2: ConnectionOptions<Db2Dialect>;
   ibmi: ConnectionOptions<IBMiDialect>;
   oracle: ConnectionOptions<OracleDialect>;
+  gaussdb: ConnectionOptions<GaussDbDialect>;
 }
 
 const seqPort = env.SEQ_PORT ? parseSafeInteger.orThrow(env.SEQ_PORT) : undefined;
@@ -170,5 +173,19 @@ export const CONFIG: DialectConfigs = {
       idle: Number(env.SEQ_IBMI_POOL_IDLE || env.SEQ_POOL_IDLE || 3000),
     },
     odbcConnectionString: env.SEQ_IBMI_CONN_STR,
+  },
+
+  gaussdb: {
+    dialect: GaussDbDialect,
+    database: env.SEQ_GAUSSDB_DB || env.SEQ_DB || 'sequelize_test',
+    user: env.SEQ_GAUSSDB_USER || env.SEQ_USER || 'sequelize_test',
+    password: env.SEQ_GAUSSDB_PW || env.SEQ_PW || 'sequelize_test',
+    host: env.SEQ_GAUSSDB_HOST || env.SEQ_HOST || '127.0.0.1',
+    port: parseSafeInteger.orThrow(env.SEQ_GAUSSDB_PORT || seqPort || 23_011),
+    pool: {
+      max: Number(env.SEQ_GAUSSDB_POOL_MAX || env.SEQ_POOL_MAX || 5),
+      idle: Number(env.SEQ_GAUSSDB_POOL_IDLE || env.SEQ_POOL_IDLE || 3000),
+    },
+    minifyAliases: Boolean(env.SEQ_GAUSSDB_MINIFY_ALIASES),
   },
 };

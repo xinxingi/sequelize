@@ -379,7 +379,7 @@ describe('QueryInterface', () => {
       });
     }
 
-    if (dialectName === 'postgres') {
+    if (dialectName === 'postgres' || dialectName === 'gaussdb') {
       it('should be able to add a column of type of array of enums', async function () {
         await this.queryInterface.addColumn('users', 'tags', {
           allowNull: false,

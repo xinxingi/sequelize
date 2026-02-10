@@ -1,4 +1,5 @@
 import { Sequelize } from '@sequelize/core';
+import { GaussDbDialect } from '@sequelize/gaussdb';
 import { PostgresDialect } from '@sequelize/postgres';
 import { expect } from 'chai';
 import sinon from 'sinon';
@@ -28,7 +29,7 @@ describe('Sequelize constructor', () => {
       new Sequelize({ dialect: 'some-fancy-dialect' });
     }).to.throw(
       Error,
-      'The dialect some-fancy-dialect is not natively supported. Native dialects: mariadb, mssql, mysql, postgres, sqlite3, ibmi, db2, oracle and snowflake.',
+      'The dialect some-fancy-dialect is not natively supported. Native dialects: mariadb, mssql, mysql, postgres, sqlite3, ibmi, db2, oracle, snowflake and gaussdb.',
     );
   });
 
@@ -65,14 +66,16 @@ describe('Sequelize constructor', () => {
   });
 
   describe('Network Connections', () => {
-    // This test suite runs only for postgres but the logic is the same for every dialect
-    if (dialectName !== 'postgres') {
+    // This test suite runs only for postgres/gaussdb but the logic is the same for every dialect
+    if (dialectName !== 'postgres' && dialectName !== 'gaussdb') {
       return;
     }
 
+    const DialectClass = dialectName === 'gaussdb' ? GaussDbDialect : PostgresDialect;
+
     it('should correctly set the host and the port', () => {
       const localSequelize = new Sequelize({
-        dialect: PostgresDialect,
+        dialect: DialectClass,
         host: '127.0.0.1',
         port: 1234,
       });
@@ -82,7 +85,7 @@ describe('Sequelize constructor', () => {
 
     it('accepts a single URI parameter', () => {
       const newSequelize = new Sequelize({
-        dialect: PostgresDialect,
+        dialect: DialectClass,
         url: `${dialectName}://user:pass@example.com:9821/dbname`,
       });
 
@@ -108,7 +111,7 @@ describe('Sequelize constructor', () => {
       };
 
       const newSequelize = new Sequelize({
-        dialect: PostgresDialect,
+        dialect: DialectClass,
         url: `${dialectName}://example.com/dbname`,
         ...options,
       });
@@ -122,8 +125,8 @@ describe('Sequelize constructor', () => {
     it('supports connection strings in replication options', async () => {
       const url = `${dialectName}://username:password@host:1234/database`;
 
-      const newSequelize = new Sequelize<PostgresDialect>({
-        dialect: PostgresDialect,
+      const newSequelize = new Sequelize<PostgresDialect | GaussDbDialect>({
+        dialect: DialectClass,
         replication: {
           write: url,
           read: [url],
@@ -143,8 +146,8 @@ describe('Sequelize constructor', () => {
     });
 
     it('prioritizes the option bag over the URI', () => {
-      const newSequelize = new Sequelize<PostgresDialect>({
-        dialect: PostgresDialect,
+      const newSequelize = new Sequelize<PostgresDialect | GaussDbDialect>({
+        dialect: DialectClass,
         url: `${dialectName}://localhost:9821/dbname?ssl=true`,
         host: 'localhost2',
         user: 'username2',

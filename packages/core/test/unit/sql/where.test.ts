@@ -2673,10 +2673,10 @@ Caused by: "undefined" cannot be escaped`),
     }
 
     if (sequelize.dialect.supports.REGEXP) {
-      describeRegexpSuite(Op.regexp, sequelize.dialect.name === 'postgres' ? '~' : 'REGEXP');
+      describeRegexpSuite(Op.regexp, (sequelize.dialect.name === 'postgres' || sequelize.dialect.name === 'gaussdb') ? '~' : 'REGEXP');
       describeRegexpSuite(
         Op.notRegexp,
-        sequelize.dialect.name === 'postgres' ? '!~' : 'NOT REGEXP',
+        (sequelize.dialect.name === 'postgres' || sequelize.dialect.name === 'gaussdb') ? '!~' : 'NOT REGEXP',
       );
     }
 

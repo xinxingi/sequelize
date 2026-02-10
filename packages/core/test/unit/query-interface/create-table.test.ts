@@ -12,9 +12,9 @@ describe('QueryInterface#createTable', () => {
 
   it('supports sql.uuidV4 default values', async () => {
     const localSequelize =
-      dialect.name === 'postgres'
+      dialect.name === 'postgres' || dialect.name === 'gaussdb'
         ? createSequelizeInstance({
-            databaseVersion: '13.0.0',
+            databaseVersion: dialect.name === 'gaussdb' ? '2.0.0' : '13.0.0',
           })
         : sequelize;
 
@@ -33,6 +33,8 @@ describe('QueryInterface#createTable', () => {
     expectsql(firstCall.args[0], {
       postgres:
         'CREATE TABLE IF NOT EXISTS "table" ("id" UUID DEFAULT gen_random_uuid(), PRIMARY KEY ("id"));',
+      gaussdb:
+        'CREATE TABLE IF NOT EXISTS "table" ("id" UUID DEFAULT uuid_generate_v4(), PRIMARY KEY ("id"));',
       'mariadb mysql':
         'CREATE TABLE IF NOT EXISTS `table` (`id` CHAR(36) BINARY, PRIMARY KEY (`id`)) ENGINE=InnoDB;',
       mssql: `IF OBJECT_ID(N'[table]', 'U') IS NULL CREATE TABLE [table] ([id] UNIQUEIDENTIFIER DEFAULT NEWID(), PRIMARY KEY ([id]));`,

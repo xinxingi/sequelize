@@ -1034,14 +1034,14 @@ describe(Support.getTestDialectTeaser('Model'), () => {
             if (dialectName === 'sqlite3' && sql.includes('TABLE_INFO')) {
               test++;
               expect(sql).to.not.contain('special');
-            } else if (dialectName !== 'postgres') {
+            } else if (dialectName !== 'postgres' && dialectName !== 'gaussdb') {
               test++;
               expect(sql).to.not.contain('special');
             }
           },
         });
 
-        if (dialectName === 'postgres') {
+        if (dialectName === 'postgres' || dialectName === 'gaussdb') {
           test++;
           expect(table.id.defaultValue).to.not.contain('special');
         }
@@ -1053,7 +1053,7 @@ describe(Support.getTestDialectTeaser('Model'), () => {
               if (dialectName === 'sqlite3' && sql.includes('TABLE_INFO')) {
                 test++;
                 expect(sql).to.contain('special');
-              } else if (dialectName !== 'postgres') {
+              } else if (dialectName !== 'postgres' && dialectName !== 'gaussdb') {
                 test++;
                 expect(sql).to.contain('special');
               }
@@ -1061,7 +1061,7 @@ describe(Support.getTestDialectTeaser('Model'), () => {
           },
         );
 
-        if (dialectName === 'postgres') {
+        if (dialectName === 'postgres' || dialectName === 'gaussdb') {
           test++;
           expect(table.id.defaultValue).to.contain('special');
         }

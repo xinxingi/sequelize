@@ -208,7 +208,7 @@ describe('JSON Querying', () => {
         // JSON requires casting to text in postgres. There is no "json = json" operator
         // No-cast version is tested higher up in this suite
         const comparison =
-          dialectName === 'postgres' ? { 'name::text': '"swen"' } : { name: 'swen' };
+          (dialectName === 'postgres' || dialectName === 'gaussdb') ? { 'name::text': '"swen"' } : { name: 'swen' };
 
         const user = await vars.User.findOne({
           where: { objectJsonAttr: comparison },
@@ -221,7 +221,7 @@ describe('JSON Querying', () => {
         // JSON requires casting to text in postgres. There is no "json = json" operator
         // No-cast version is tested higher up in this suite
         const comparison =
-          dialectName === 'postgres'
+          (dialectName === 'postgres' || dialectName === 'gaussdb')
             ? { 'objectJsonAttr.name::text': '"swen"' }
             : { 'objectJsonAttr.name': 'swen' };
 

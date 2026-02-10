@@ -612,7 +612,7 @@ Use Sequelize#query if you wish to use replacements.`);
    */
   // TODO: replace with sql.random
   random() {
-    if (['postgres', 'sqlite3', 'snowflake'].includes(this.dialect.name)) {
+    if (['postgres', 'gaussdb', 'sqlite3', 'snowflake'].includes(this.dialect.name)) {
       return fn('RANDOM');
     }
 

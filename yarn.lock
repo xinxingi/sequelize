@@ -2992,6 +2992,27 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@sequelize/gaussdb@workspace:packages/gaussdb":
+  version: 0.0.0-use.local
+  resolution: "@sequelize/gaussdb@workspace:packages/gaussdb"
+  dependencies:
+    "@sequelize/core": "workspace:*"
+    "@sequelize/utils": "workspace:*"
+    "@types/chai": "npm:4.3.20"
+    "@types/mocha": "npm:10.0.10"
+    "@types/pg": "npm:^8.11.14"
+    chai: "npm:4.5.0"
+    lodash: "npm:^4.17.23"
+    mocha: "npm:11.7.5"
+    pg: "npm:^8.15.6"
+    pg-hstore: "npm:^2.3.4"
+    pg-types: "npm:^4.1.0"
+    postgres-array: "npm:^3.0.4"
+    semver: "npm:^7.7.3"
+    wkx: "npm:^0.5.0"
+  languageName: unknown
+  linkType: soft
+
 "@sequelize/mariadb@workspace:packages/mariadb":
   version: 0.0.0-use.local
   resolution: "@sequelize/mariadb@workspace:packages/mariadb"

@@ -1,0 +1,33 @@
+services:
+  gaussdb-latest:
+    container_name: sequelize-gaussdb-latest
+    image: enmotech/opengauss:6.0.0
+    privileged: true
+    environment:
+      GS_USERNAME: sequelize_test
+      GS_PASSWORD: Sequelize_test@123
+      OTHER_PG_CONF: "password_encryption_type = 0\nfailed_login_attempts = 0"
+    ports:
+      - 23011:5432
+    volumes:
+      - gaussdb-latest:/var/lib/opengauss/data
+      - ./init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'export LD_LIBRARY_PATH=/usr/local/opengauss/lib && /usr/local/opengauss/bin/gsql -d sequelize_test -U sequelize_test -W Sequelize_test@123 -c "SELECT 1"',
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+networks:
+  default:
+    name: sequelize-gaussdb-latest-network
+
+volumes:
+  gaussdb-latest:
+    name: sequelize-gaussdb-latest-volume
+

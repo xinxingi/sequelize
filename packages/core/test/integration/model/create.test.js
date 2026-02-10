@@ -905,7 +905,7 @@ describe(Support.getTestDialectTeaser('Model'), () => {
     it('is possible to use casting when creating an instance', async function () {
       const type = ['mysql', 'mariadb'].includes(dialectName) ? 'signed' : 'integer';
       const bindParam =
-        dialectName === 'postgres'
+        (dialectName === 'postgres' || dialectName === 'gaussdb')
           ? '$1'
           : dialectName === 'sqlite3'
             ? '$sequelize_1'
@@ -1058,7 +1058,7 @@ describe(Support.getTestDialectTeaser('Model'), () => {
       // functions as default values are not supported in mysql, see http://stackoverflow.com/a/270338/800016
     });
 
-    if (dialectName === 'postgres') {
+    if (dialectName === 'postgres' || dialectName === 'gaussdb') {
       it('does not cast arrays for postgresql insert', async function () {
         const User = this.customSequelize.define('UserWithArray', {
           myvals: { type: DataTypes.ARRAY(DataTypes.INTEGER) },
@@ -1150,7 +1150,7 @@ describe(Support.getTestDialectTeaser('Model'), () => {
       });
     }
 
-    if (dialectName === 'postgres') {
+    if (dialectName === 'postgres' || dialectName === 'gaussdb') {
       it('allows the creation of a TSVECTOR field', async function () {
         const User = this.customSequelize.define('UserWithTSVECTOR', {
           name: DataTypes.TSVECTOR,

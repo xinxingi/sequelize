@@ -392,7 +392,7 @@ describe('Model.findOne', () => {
         });
       }
 
-      if (dialectName === 'postgres') {
+      if (dialectName === 'postgres' || dialectName === 'gaussdb') {
         it('should allow case-sensitive find on TSVECTOR type', async function () {
           const User = this.sequelize.define('UserWithCaseInsensitiveName', {
             username: DataTypes.TSVECTOR,

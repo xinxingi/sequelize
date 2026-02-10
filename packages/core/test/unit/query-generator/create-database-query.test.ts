@@ -70,10 +70,10 @@ describe('QueryGenerator#createDatabaseQuery', () => {
 
   it('supports combining all options', () => {
     const optionSupport = {
-      collate: ['postgres', 'mssql'],
-      encoding: ['postgres'],
-      ctype: ['postgres'],
-      template: ['postgres'],
+      collate: ['postgres', 'gaussdb', 'mssql'],
+      encoding: ['postgres', 'gaussdb'],
+      ctype: ['postgres', 'gaussdb'],
+      template: ['postgres', 'gaussdb'],
     };
 
     const config = removeUndefined({

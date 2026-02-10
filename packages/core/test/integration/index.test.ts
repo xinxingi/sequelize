@@ -159,7 +159,7 @@ describe(getTestDialectTeaser('Indexes'), () => {
 
         try {
           await sequelize.sync({ force: true });
-          if (dialect === 'postgres') {
+          if (dialect === 'postgres' || dialect === 'gaussdb') {
             const indexes = await sequelize.queryInterface.showIndex(User.table);
             const indexCheck = indexes.find(index => index.name === 'user_username');
             expect(indexCheck?.name).to.equal('user_username');

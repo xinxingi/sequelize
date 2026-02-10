@@ -104,7 +104,7 @@ describe('Paranoid Model', () => {
               type: DataTypes.STRING,
             },
             data: {
-              type: dialectName === 'postgres' ? DataTypes.JSONB : DataTypes.JSON,
+              type: (dialectName === 'postgres' || dialectName === 'gaussdb') ? DataTypes.JSONB : DataTypes.JSON,
             },
             deletedAt: {
               type: DataTypes.DATE,

@@ -21,7 +21,7 @@ const { CONFIG } = require('../config/config');
 const dialect = getTestDialect();
 
 const qq = str => {
-  if (['postgres', 'mssql', 'db2', 'ibmi', 'oracle'].includes(dialect)) {
+  if (['postgres', 'gaussdb', 'mssql', 'db2', 'ibmi', 'oracle'].includes(dialect)) {
     return `"${str}"`;
   }
 
@@ -64,6 +64,9 @@ const badUsernameConfig = {
   oracle: {
     username: 'bad_user',
   },
+  gaussdb: {
+    user: 'bad_user',
+  },
 };
 
 const noPasswordConfig = {
@@ -98,6 +101,9 @@ const noPasswordConfig = {
   oracle: {
     password: null,
   },
+  gaussdb: {
+    password: null,
+  },
 };
 
 const badAddressConfig = {
@@ -124,6 +130,9 @@ const badAddressConfig = {
     system: 'bad-address',
   },
   oracle: {
+    port: 9999,
+  },
+  gaussdb: {
     port: 9999,
   },
 };
@@ -369,12 +378,14 @@ describe(getTestDialectTeaser('Sequelize'), () => {
           expect.fail();
         } catch (error) {
           switch (dialect) {
+            case 'gaussdb':
             case 'postgres': {
               assert(
                 [
                   'fe_sendauth: no password supplied',
                   'password authentication failed for user "sequelize_test"',
                   'SASL: SCRAM-SERVER-FIRST-MESSAGE: client password must be a string',
+                  'Invalid username/password,login denied.',
                 ].some(fragment => error.message.includes(fragment)),
               );
 

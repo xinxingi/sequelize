@@ -1,5 +1,6 @@
 import type { AbstractConnection, AbstractDialect, Sequelize } from '@sequelize/core';
 import { ReplicationPool } from '@sequelize/core/_non-semver-use-at-your-own-risk_/abstract-dialect/replication-pool.js';
+import type { GaussDbDialect } from '@sequelize/gaussdb';
 import type { PostgresDialect } from '@sequelize/postgres';
 import { expect } from 'chai';
 import { Pool } from 'sequelize-pool';
@@ -71,14 +72,14 @@ describe('sequelize.pool', () => {
     });
 
     it('allows the beforeConnect hook to modify the connection configuration', async () => {
-      if (dialectName !== 'postgres') {
+      if (dialectName !== 'postgres' && dialectName !== 'gaussdb') {
         return;
       }
 
       const user = Math.random().toString();
       const password = Math.random().toString();
 
-      const typedSequelize = sequelize2 as Sequelize<PostgresDialect>;
+      const typedSequelize = sequelize2 as Sequelize<PostgresDialect> | Sequelize<GaussDbDialect>;
 
       typedSequelize.hooks.addListener('beforeConnect', config => {
         config.user = user;
@@ -111,6 +112,9 @@ describe('sequelize.pool', () => {
         postgres: {
           host: 'replica1',
         },
+        gaussdb: {
+          host: 'replica1',
+        },
         mssql: {
           server: 'replica1',
         },
@@ -139,6 +143,9 @@ describe('sequelize.pool', () => {
 
       const replica2Overrides: DialectConnectionConfigs = {
         postgres: {
+          host: 'replica2',
+        },
+        gaussdb: {
           host: 'replica2',
         },
         mssql: {
@@ -213,6 +220,9 @@ describe('sequelize.pool', () => {
     it('should allow forced reads from the write pool', async () => {
       const writeOverride: DialectConnectionConfigs = {
         postgres: {
+          host: 'write',
+        },
+        gaussdb: {
           host: 'write',
         },
         mssql: {

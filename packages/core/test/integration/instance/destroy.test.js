@@ -405,7 +405,7 @@ describe(Support.getTestDialectTeaser('Instance'), () => {
       expect(ms0[0].guruguru).to.equal('gu');
     });
 
-    if (dialect.startsWith('postgres')) {
+    if (dialect.startsWith('postgres') || dialect === 'gaussdb') {
       it('converts Infinity in where clause to a timestamp', async function () {
         const Date = this.sequelize.define(
           'Date',
